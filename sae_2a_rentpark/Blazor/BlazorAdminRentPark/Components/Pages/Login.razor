@@ -1,0 +1,83 @@
+﻿@page "/login"
+@using BlazorAdminRentPark.Services
+@inject NavigationManager NavManager
+
+<div class="pa-4" style="position: absolute; top: 0; left: 0; z-index: 100;">
+    <BlazorAdminRentPark.Components.Layout.CultureSelector />
+</div>
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="d-flex align-center justify-center mud-width-full" Style="height: 100vh;">
+    <MudPaper Elevation="25" Class="pa-8" Width="100%" MaxWidth="450px">
+        
+        <form action="/Account/Login" method="post">
+            
+            <div class="d-flex justify-center mb-4">
+                <MudIcon Icon="@Icons.Material.Filled.Lock" Color="Color.Primary" Size="Size.Large" />
+            </div>
+
+            <MudText Typo="Typo.h4" Align="Align.Center" GutterBottom="true">@Localizer["Connexion"]</MudText>
+            <MudText Typo="Typo.body2" Align="Align.Center" Class="mb-4">Administration RentPark</MudText>
+
+            @if (ShowError)
+            {
+                <MudAlert Severity="Severity.Error" Class="mb-4">Identifiant ou mot de passe incorrect.</MudAlert>
+            }
+
+            <input type="hidden" name="returnUrl" value="/" />
+
+            <MudTextField T="string" 
+                          Name="username"
+                          Label="@Localizer["id"]" 
+                          Variant="Variant.Outlined" 
+                          Class="mb-3"
+                          Required="true"/>
+
+            <MudTextField T="string" 
+                          Name="password"
+                          Label="@Localizer["pass"]"
+                          Variant="Variant.Outlined" 
+                          InputType="@PasswordInput" 
+                          Adornment="Adornment.End" 
+                          AdornmentIcon="@PasswordInputIcon" 
+                          OnAdornmentClick="TogglePasswordVisibility"
+                          Class="mb-6"
+                          Required="true"/>
+
+            <MudButton ButtonType="ButtonType.Submit" 
+                       Variant="Variant.Filled" 
+                       Color="Color.Primary" 
+                       Size="Size.Large" 
+                       FullWidth="true">
+                @Localizer["Connecter"]
+            </MudButton>
+
+        </form>
+    </MudPaper>
+</MudContainer>
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? Error { get; set; }
+
+    private bool ShowError => Error == "true";
+
+    bool isShow;
+    InputType PasswordInput = InputType.Password;
+    string PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
+
+    void TogglePasswordVisibility()
+    {
+        if (isShow)
+        {
+            isShow = false;
+            PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
+            PasswordInput = InputType.Password;
+        }
+        else
+        {
+            isShow = true;
+            PasswordInputIcon = Icons.Material.Filled.Visibility;
+            PasswordInput = InputType.Text;
+        }
+    }
+}

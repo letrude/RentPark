@@ -1,0 +1,28 @@
+services:
+  # La Base de Données
+  db:
+    image: mariadb:10.11 # On utilise MariaDB car ton dump vient de là
+    container_name: dbaltixier1_container
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: dbaltixier1
+      MYSQL_USER: altixier1
+      MYSQL_PASSWORD: achanger
+    ports:
+      - "3307:3306"
+    volumes:
+      # C'EST ICI QUE LA MAGIE OPÈRE :
+      # Docker va lire ton fichier SQL et l'exécuter au démarrage
+      - ./database/init.sql:/docker-entrypoint-initdb.d/1-init.sql
+
+  # Ton API PHP
+  api:
+    build: .
+    container_name: slim_api_container
+    ports:
+      - "8880:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - db

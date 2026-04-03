@@ -1,0 +1,251 @@
+@font-face {
+    font-family: 'frt';
+    src: url('../fonts/frt.woff2') format('woff2'),
+        url('../fonts/frt.woff') format('woff');
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ==========================================================================
+   1. VARIABLES & RESET BLINDÉ
+   ========================================================================== */
+:root {
+    --bg-primary: #000000; 
+    --text-primary: #e8e8e8;
+    --bg-secondary: #1b1b1b;
+    --border-color: #333;
+    --button-bg: #ff5a19;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 100%;
+    width: 100%;
+    background-color: #000; 
+}
+
+body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100%;
+    min-height: 100vh;
+    font-family: "Roboto", Arial, sans-serif;
+    position: relative; 
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    background-image: url("../icons/car.png");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center bottom; 
+    z-index: -1; 
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   2. MENU BURGER & SIDEBAR
+   ========================================================================== */
+.burger {
+    position: fixed;
+    top: 25px;
+    left: 25px;
+    width: 32px;
+    cursor: pointer;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.burger span {
+    display: block;
+    height: 3px;
+    width: 100%;
+    background: #fff;
+    border-radius: 3px;
+}
+
+.logout-item {
+    position : absolute;
+    margin-top: auto;
+    margin-bottom: 20px;
+    padding: 18px 25px;
+    width: 100%;
+    bottom:0;
+    transition: 0.2s;
+}
+.logout-item:hover { background: rgba(255, 255, 255, 0.1); }
+
+
+.logout-item a i {
+    color: var(--logout-red) !important;
+}
+
+
+#sidebar {
+    position: fixed;
+    top: 0;
+    left: -250px;
+    width: 250px;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(12px);
+    box-shadow: 2px 0 20px rgba(0, 0, 0, 0.5);
+    padding-top: 60px;
+    transition: 0.3s ease;
+    z-index: 40;
+}
+
+#sidebar.open { left: 0; }
+#sidebar ul { list-style: none; }
+#sidebar li { padding: 18px 25px; transition: 0.2s; }
+#sidebar li:hover { background: rgba(255, 255, 255, 0.1); }
+#sidebar a { text-decoration: none; color: white; display: flex; align-items: center; gap: 12px; }
+
+/* ==========================================================================
+   3. HEADER & FORMULAIRE
+   ========================================================================== */
+header {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding: 120px 20px 30px; 
+    text-align: center;
+    margin-top: 0 !important;
+}
+
+header h1 {
+    font-family: 'frt', sans-serif;
+    font-size: 100px;
+    line-height: 1;
+    margin: 0 auto 60px; 
+    color: white;
+    text-transform: uppercase;
+}
+
+.top-right-btn {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 20px;
+    background-color: transparent; 
+    border: 2px solid white;      
+    border-radius: 12px;          
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.top-right{
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 20px;
+    background-color: transparent; 
+    border: 2px solid white;      
+    border-radius: 12px;
+    color : white;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.top-right-btn span { 
+    color: white; 
+    font-size: 14px;
+}
+
+.circle {
+    width: 12px;
+    height: 12px;
+    background-color: white;
+    border-radius: 50%;
+}
+
+.search-box {
+    max-width: 1100px; 
+    margin: 0 auto;
+    padding: 40px; 
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.08); 
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(15px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 1.2fr 1.2fr auto; 
+    gap: 30px; 
+    align-items: flex-end;
+}
+
+.input-block label {
+    font-size: 16px;
+    color: white;
+    margin-bottom: 12px;
+    display: block;
+    text-align: left;
+}
+
+.input-icon {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border-radius: 12px;
+
+    padding: 15px; 
+}
+
+.input-icon input {
+    border: none;
+    outline: none;
+    width: 100%;
+    padding-left: 10px;
+    font-size: 16px;
+}
+
+.btn-orange {
+    background: var(--button-bg);
+    color: white;
+    border: none;
+
+    padding: 18px 45px; 
+    border-radius: 12px;
+    font-size: 18px; 
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-orange:hover {
+    transform: scale(1.05);
+    filter: brightness(1.1);
+}
+
+/* Responsivité */
+@media (max-width: 768px) {
+    .row { grid-template-columns: 1fr; }
+    header h1 { font-size: 50px; }
+}

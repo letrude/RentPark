@@ -1,0 +1,343 @@
+stages:
+  - build
+  - 📦push
+  - 🚀deploy
+
+# Build Vehicule
+build-php:
+  stage: build
+  image: php:8.4-cli
+  script:
+    - apt-get update && apt-get install -y unzip
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - cd Vehicule && composer install --no-interaction --prefer-dist
+  artifacts:
+    paths: [Vehicule/vendor/]
+    expire_in: 1 hour
+
+# Build Vehicule
+build-statts:
+  stage: build
+  image: php:8.4-cli
+  script:
+    - apt-get update && apt-get install -y unzip
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - cd Statts && composer install --no-interaction --prefer-dist
+  artifacts:
+    paths: [Statts/vendor/]
+    expire_in: 1 hour
+
+# Build Clients
+build-clients:
+  stage: build
+  image: php:8.4-cli
+  script:
+    - apt-get update && apt-get install -y unzip
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - cd Clients && composer install --no-interaction --prefer-dist
+  artifacts:
+    paths: [Clients/vendor/]
+    expire_in: 1 hour
+
+build-utilisateurs:
+  stage: build
+  image: php:8.4-cli
+  script:
+    - apt-get update && apt-get install -y unzip
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - cd Utilisateurs && composer install --no-interaction --prefer-dist
+  artifacts:
+    paths: [Utilisateurs/vendor/]
+    expire_in: 1 hour
+
+# Build Auth
+build-auth:
+  stage: build
+  image: php:8.4-cli
+  script:
+    - apt-get update && apt-get install -y unzip
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - cd Auth && composer install --no-interaction --prefer-dist
+  artifacts:
+    paths: [Auth/vendor/]
+    expire_in: 1 hour
+
+build-contrat:
+  stage: build
+  image: php:8.4-cli
+  script:
+    - apt-get update && apt-get install -y unzip
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - cd Contrat && composer install --no-interaction --prefer-dist
+  artifacts:
+    paths: [Contrat/vendor/]
+    expire_in: 1 hour
+
+build-rappel:
+  stage: build
+  image: php:8.4-cli
+  script:
+    - apt-get update && apt-get install -y unzip
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - cd Rappell && composer install --no-interaction --prefer-dist
+  artifacts:
+    paths: [Rappell/vendor/]
+    expire_in: 1 hour
+
+build-planning:
+  stage: build
+  image: php:8.4-cli
+  script:
+    - apt-get update && apt-get install -y unzip
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - cd Planning && composer install --no-interaction --prefer-dist
+  artifacts:
+    paths: [Planning/vendor/]
+    expire_in: 1 hour
+
+build-db:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  script:
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}"
+      --dockerfile "${CI_PROJECT_DIR}/Dockerfile-db"
+      --destination "${CI_REGISTRY_IMAGE}/db-custom:latest"
+
+include:
+  - project: 'IUT_INF63/generic-ci'
+    ref: 'main'
+    file: ['build/.docker-build.yml', 'deploy/.docker-deploy.yml']
+    token: $CI_PERSONAL_TOKEN
+
+# Push Vehicule
+push-php-image:
+  extends: .build-and-push-docker-image
+  stage: 📦push
+  variables:
+    DOCKERFILE_RELATIVE_PATH: Vehicule/Dockerfile
+    DOCKERFILE_CONTEXT_PATH: Vehicule
+    DESTINATION_REGISTRY_IMAGE_NAME: $CI_REGISTRY_IMAGE
+    DESTINATION_REGISTRY_IMAGE_VERSION: latest
+
+  dependencies:
+    - build-php
+
+# Push Clients
+push-clients-image:
+  extends: .build-and-push-docker-image
+  stage: 📦push
+  variables:
+    DOCKERFILE_RELATIVE_PATH: Clients/Dockerfile
+    DOCKERFILE_CONTEXT_PATH: Clients
+    DESTINATION_REGISTRY_IMAGE_NAME: $CI_REGISTRY_IMAGE/clients
+    DESTINATION_REGISTRY_IMAGE_VERSION: latest
+
+  dependencies:
+    - build-clients
+
+# Push Statts
+push-statts-image:
+  extends: .build-and-push-docker-image
+  stage: 📦push
+  variables:
+    DOCKERFILE_RELATIVE_PATH: Statts/Dockerfile
+    DOCKERFILE_CONTEXT_PATH: Statts
+    DESTINATION_REGISTRY_IMAGE_NAME: $CI_REGISTRY_IMAGE/statts
+    DESTINATION_REGISTRY_IMAGE_VERSION: latest
+
+  dependencies:
+    - build-statts
+
+push-utilisateurs-image:
+  extends: .build-and-push-docker-image
+  stage: 📦push
+  variables:
+    DOCKERFILE_RELATIVE_PATH: Utilisateurs/Dockerfile
+    DOCKERFILE_CONTEXT_PATH: Utilisateurs
+    DESTINATION_REGISTRY_IMAGE_NAME: $CI_REGISTRY_IMAGE/utilisateurs
+    DESTINATION_REGISTRY_IMAGE_VERSION: latest
+
+  dependencies:
+    - build-utilisateurs
+
+# Push Auth
+push-auth-image:
+  extends: .build-and-push-docker-image
+  stage: 📦push
+  variables:
+    DOCKERFILE_RELATIVE_PATH: Auth/Dockerfile
+    DOCKERFILE_CONTEXT_PATH: Auth
+    DESTINATION_REGISTRY_IMAGE_NAME: $CI_REGISTRY_IMAGE/auth
+    DESTINATION_REGISTRY_IMAGE_VERSION: latest
+
+  dependencies:
+    - build-auth
+
+# Push Auth
+push-rappel-image:
+  extends: .build-and-push-docker-image
+  stage: 📦push
+  variables:
+    DOCKERFILE_RELATIVE_PATH: Rappell/Dockerfile
+    DOCKERFILE_CONTEXT_PATH: Rappell
+    DESTINATION_REGISTRY_IMAGE_NAME: $CI_REGISTRY_IMAGE/rappell
+    DESTINATION_REGISTRY_IMAGE_VERSION: latest
+
+  dependencies:
+    - build-rappel
+
+push-planning-image:
+  extends: .build-and-push-docker-image
+  stage: 📦push
+  variables:
+    DOCKERFILE_RELATIVE_PATH: Planning/Dockerfile
+    DOCKERFILE_CONTEXT_PATH: Planning
+    DESTINATION_REGISTRY_IMAGE_NAME: $CI_REGISTRY_IMAGE/planning
+    DESTINATION_REGISTRY_IMAGE_VERSION: latest
+
+  dependencies:
+    - build-planning
+
+push-contrat-image:
+  extends: .build-and-push-docker-image
+  stage: 📦push
+  variables:
+    DOCKERFILE_RELATIVE_PATH: Contrat/Dockerfile
+    DOCKERFILE_CONTEXT_PATH: Contrat
+    DESTINATION_REGISTRY_IMAGE_NAME: $CI_REGISTRY_IMAGE/contrat
+    DESTINATION_REGISTRY_IMAGE_VERSION: latest
+
+  dependencies:
+    - build-contrat
+
+deploy-db:
+  extends: .deploy-image
+  stage: 🚀deploy
+  variables:
+    CONTAINER_NAME: rentpark-db-service
+    CONTAINER_IMAGE_PATH: ${CI_REGISTRY_IMAGE}/db-custom:latest
+    NAMESPACE_TOKEN: $K8S_TOKEN
+    NAMESPACE_NAME: iut-inf63-projets-etudiants-rentpark
+    CONTAINER_HTTP_PORT: 3306
+    CONTAINER_RAM: 600M
+    CONTAINER_CPU: 0.2
+
+# Deploy Vehicule
+deploy-api:
+  extends: .deploy-image
+  stage: 🚀deploy
+  variables:
+    CONTAINER_NAME: rentpark-api-pod
+    CONTAINER_IMAGE_PATH: $CI_REGISTRY_IMAGE:latest
+    NAMESPACE_TOKEN: $K8S_TOKEN
+    NAMESPACE_NAME: iut-inf63-projets-etudiants-rentpark
+    CONTAINER_RAM: 150M
+    CONTAINER_CPU: 0.1
+  dependencies:
+    - push-php-image
+    - deploy-db
+
+# Deploy Auth
+deploy-auth:
+  extends: .deploy-image
+  stage: 🚀deploy
+  variables:
+    CONTAINER_NAME: rentpark-auth-pod
+    CONTAINER_IMAGE_PATH: $CI_REGISTRY_IMAGE/auth:latest
+    NAMESPACE_TOKEN: $K8S_TOKEN
+    NAMESPACE_NAME: iut-inf63-projets-etudiants-rentpark
+    CONTAINER_RAM: 300M
+    CONTAINER_CPU: 0.2
+  dependencies:
+    - push-auth-image
+    - deploy-db
+
+deploy-contrat:
+  extends: .deploy-image
+  stage: 🚀deploy
+  variables:
+    CONTAINER_NAME: rentpark-contrat-pod
+    CONTAINER_IMAGE_PATH: $CI_REGISTRY_IMAGE/contrat:latest
+    NAMESPACE_TOKEN: $K8S_TOKEN
+    NAMESPACE_NAME: iut-inf63-projets-etudiants-rentpark
+    CONTAINER_RAM: 150M
+    CONTAINER_CPU: 0.1
+  dependencies:
+    - push-contrat-image
+    - deploy-db
+
+deploy-utilisateurs:
+  extends: .deploy-image
+  stage: 🚀deploy
+  variables:
+    CONTAINER_NAME: rentpark-utilisateurs-pod
+    CONTAINER_IMAGE_PATH: $CI_REGISTRY_IMAGE/utilisateurs:latest
+    NAMESPACE_TOKEN: $K8S_TOKEN
+    NAMESPACE_NAME: iut-inf63-projets-etudiants-rentpark
+    CONTAINER_RAM: 200M
+    CONTAINER_CPU: 0.1
+  dependencies:
+    - push-utilisateurs-image
+    - deploy-db
+
+deploy-statts:
+  extends: .deploy-image
+  stage: 🚀deploy
+  variables:
+    CONTAINER_NAME: rentpark-statts-pod
+    CONTAINER_IMAGE_PATH: $CI_REGISTRY_IMAGE/statts:latest
+    NAMESPACE_TOKEN: $K8S_TOKEN
+    NAMESPACE_NAME: iut-inf63-projets-etudiants-rentpark
+    CONTAINER_RAM: 200M
+    CONTAINER_CPU: 0.1
+  dependencies:
+    - push-statts-image
+    - deploy-db
+
+
+deploy-rappel:
+  extends: .deploy-image
+  stage: 🚀deploy
+  variables:
+    CONTAINER_NAME: rentpark-rappel-pod
+    CONTAINER_IMAGE_PATH: $CI_REGISTRY_IMAGE/rappell:latest
+    NAMESPACE_TOKEN: $K8S_TOKEN
+    NAMESPACE_NAME: iut-inf63-projets-etudiants-rentpark
+    CONTAINER_RAM: 200M
+    CONTAINER_CPU: 0.1
+  dependencies:
+    - push-rappel-image
+    - deploy-db
+
+deploy-planning:
+  extends: .deploy-image
+  stage: 🚀deploy
+  variables:
+    CONTAINER_NAME: rentpark-planning-pod
+    CONTAINER_IMAGE_PATH: $CI_REGISTRY_IMAGE/planning:latest
+    NAMESPACE_TOKEN: $K8S_TOKEN
+    NAMESPACE_NAME: iut-inf63-projets-etudiants-rentpark
+    CONTAINER_RAM: 150M
+    CONTAINER_CPU: 0.1
+  dependencies:
+    - push-planning-image
+    - deploy-db
+
+deploy-clients:
+  extends: .deploy-image
+  stage: 🚀deploy
+  variables:
+    CONTAINER_NAME: rentpark-clients-pod
+    CONTAINER_IMAGE_PATH: $CI_REGISTRY_IMAGE/clients:latest
+    NAMESPACE_TOKEN: $K8S_TOKEN
+    NAMESPACE_NAME: iut-inf63-projets-etudiants-rentpark
+    CONTAINER_RAM: 300M
+    CONTAINER_CPU: 0.1
+  dependencies:
+    - push-clients-image
+    - deploy-db
+
+

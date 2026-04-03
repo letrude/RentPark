@@ -1,0 +1,11 @@
+FROM mariadb:10.11
+
+# On écrit tout EN DUR (on ne passe plus par le YAML)
+ENV MARIADB_ROOT_PASSWORD=rootpassword
+ENV MARIADB_DATABASE=dbaltixier1
+ENV MARIADB_USER=altixier1
+ENV MARIADB_PASSWORD=achanger
+
+# On force l'import de ton SQL au démarrage
+# On le renomme 01_init.sql pour être sûr qu'il s'exécute
+COPY init.sql /docker-entrypoint-initdb.d/01_init.sql

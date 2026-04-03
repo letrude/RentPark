@@ -1,0 +1,6 @@
+RewriteEngine On
+# Si le fichier ou le dossier demandé n'existe pas...
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+# ...on redirige tout vers index.php
+RewriteRule ^ index.php [QSA,L]
